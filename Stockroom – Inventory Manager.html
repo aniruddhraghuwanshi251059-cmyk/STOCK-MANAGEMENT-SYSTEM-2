@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stockroom – Inventory Manager</title>
+<style>
+:root{--bg:#f3f5f2;--surface:#fff;--text:#1b2420;--muted:#5d6a63;--border:#d5dcd7;--accent:#0f6b54;--accent-t:#fff;--danger:#b3261e;--warn-bg:#fff1d6;--warn:#8a5300;--ok-bg:#dff3e9;--ok:#14583f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--surface:#1b2420;--text:#e8eee9;--muted:#9aa8a0;--border:#31413a;--accent:#4cc79f;--accent-t:#06231a;--danger:#ff8a80;--warn-bg:#3b2f10;--warn:#ffcf70;--ok-bg:#16382b;--ok:#8be0bd;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--surface:#1b2420;--text:#e8eee9;--muted:#9aa8a0;--border:#31413a;--accent:#4cc79f;--accent-t:#06231a;--danger:#ff8a80;--warn-bg:#3b2f10;--warn:#ffcf70;--ok-bg:#16382b;--ok:#8be0bd;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:8px 14px;border-radius:6px;color:var(--muted);text-decoration:none;font-weight:600}
+nav a[aria-current=page]{background:var(--accent);color:var(--accent-t)}
+nav a:hover:not([aria-current]){background:var(--bg)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h2{font-size:17px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.bar .sp{flex:1}
+input,select,textarea,button{font:inherit;color:var(--text)}
+input,select,textarea{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 10px;min-width:0}
+textarea{width:100%}
+button{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-t)}
+button.dng{color:var(--danger)}
+button.sm{padding:4px 10px;font-size:13px}
+.wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.low{background:var(--warn-bg);color:var(--warn)}
+.okb{background:var(--ok-bg);color:var(--ok)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13.5px;color:var(--muted)}
+label input,label select,label textarea{color:var(--text);font-weight:400;font-size:15px}
+label.chk{flex-direction:row;align-items:center;gap:8px;font-weight:400;color:var(--text)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.banner{background:var(--warn-bg);color:var(--warn);padding:10px 14px;border-radius:8px;margin-bottom:12px;font-weight:600}
+dialog{border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);width:min(520px,94vw);max-height:90vh;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{display:grid;gap:12px}
+.act{display:flex;gap:8px;justify-content:flex-end}
+.err{color:var(--danger);font-weight:600;margin:0}
+.sups{display:grid;gap:4px;max-height:140px;overflow:auto;border:1px solid var(--border);border-radius:6px;padding:8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--text);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:600;display:none;z-index:9}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Stockroom</h1>
+  <nav aria-label="Main">
+    <a href="#items">Items</a><a href="#stock">Stock in/out</a><a href="#suppliers">Suppliers</a><a href="#reports">Reports</a>
+  </nav>
+</header>
+<main id="app"></main>
+<dialog id="dlg"><form id="df"></form></dialog>
+<div id="toast" role="status"></div>
+<script>
+const KEY='stockroom.v1', today=()=>new Date().toISOString().slice(0,10);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null, F={q:'',c:'',s:''}, M={i:'',t:'',from:'',to:''}, R='current';
+
+function seed(){
+  const d={n:100,suppliers:[
+    {id:1,name:'Northwind Traders',contact:'orders@northwind.example',address:'12 Dock Road, Mumbai'},
+    {id:2,name:'Apex Packaging',contact:'+91 731 555 0142',address:'45 Industrial Area, Indore'},
+    {id:3,name:'Greenleaf Foods',contact:'sales@greenleaf.example',address:'8 Market Lane, Pune'}],
+  items:[
+    {id:1,sku:'PKG-001',name:'Cardboard box (medium)',description:'30×30×30 cm',cat:'Packaging',unit:'pcs',reorder:100,active:true,sup:[2]},
+    {id:2,sku:'PKG-002',name:'Packing tape',description:'48 mm, clear',cat:'Packaging',unit:'rolls',reorder:40,active:true,sup:[2]},
+    {id:3,sku:'FD-010',name:'Basmati rice',description:'25 kg sack',cat:'Food',unit:'kg',reorder:200,active:true,sup:[3]},
+    {id:4,sku:'FD-011',name:'Olive oil',description:'5 L can',cat:'Food',unit:'cans',reorder:15,active:true,sup:[1,3]},
+    {id:5,sku:'ELC-100',name:'Barcode scanner',description:'USB, 2D',cat:'Electronics',unit:'pcs',reorder:5,active:true,sup:[1]}],
+  movements:[]};
+  const mv=(item,type,qty,date,ref,x)=>d.movements.push({id:d.movements.length+1,item,type,qty,date,ref,...x});
+  mv(1,'IN',400,'2026-11-02','PO-1001',{sup:2});mv(2,'IN',120,'2026-11-02','PO-1001',{sup:2});
+  mv(3,'IN',600,'2026-11-05','PO-1002',{sup:3});mv(4,'IN',40,'2026-11-05','PO-1002',{sup:3});
+  mv(5,'IN',12,'2026-11-09','PO-1003',{sup:1});mv(1,'OUT',320,'2026-11-18','INV-2201',{dest:'Retail store'});
+  mv(2,'OUT',90,'2026-11-20','INV-2202',{dest:'Retail store'});mv(3,'OUT',430,'2026-11-22','INV-2210',{dest:'Restaurant client'});
+  mv(4,'OUT',22,'2026-11-24','INV-2214',{dest:'Restaurant client'});mv(5,'OUT',6,'2026-11-25','INV-2218',{dest:'Warehouse B'});
+  return d;
+}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null} if(!S){S=seed();save()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const cur=id=>S.movements.reduce((a,m)=>m.item===id?a+(m.type==='IN'?m.qty:-m.qty):a,0);
+const supName=id=>(S.suppliers.find(s=>s.id===id)||{}).name||'—';
+const supOf=i=>i.sup.map(supName).join(', ')||'—';
+const isLow=i=>cur(i.id)<=i.reorder;
+const cats=()=>[...new Set(S.items.filter(i=>i.active).map(i=>i.cat).filter(Boolean))].sort();
+const active=()=>S.items.filter(i=>i.active);
+const badge=i=>isLow(i)?'<span class="badge low">▲ Low stock</span>':'<span class="badge okb">✓ In stock</span>';
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function modal(title,body,onOk,okText='Save'){
+  const f=$('#df');
+  f.innerHTML=`<h2>${title}</h2>${body}<p class="err" id="err" role="alert"></p><div class="act"><button type="button" data-act="close">Cancel</button><button class="pri">${okText}</button></div>`;
+  f.onsubmit=e=>{e.preventDefault();const r=onOk(new FormData(f));if(typeof r==='string'){$('#err').textContent=r}else $('#dlg').close()};
+  if(!$('#dlg').open)$('#dlg').showModal();
+}
+const confirmBox=(msg,fn,ok='Delete')=>modal('Please confirm',`<p>${msg}</p>`,()=>{fn()},ok);
+
+/* ---------- Items ---------- */
+function viewItems(){
+  const low=active().filter(isLow).length;
+  $('#app').innerHTML=`${low?`<div class="banner" role="status">▲ ${low} item${low>1?'s are':' is'} at or below the reorder level. See the Reports tab for the low-stock list.</div>`:''}
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search name or SKU" aria-label="Search items" value="${esc(F.q)}">
+    <select id="fc" aria-label="Filter by category"><option value="">All categories</option>${cats().map(c=>`<option ${F.c===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <select id="fs" aria-label="Filter by supplier"><option value="">All suppliers</option>${S.suppliers.map(s=>`<option value="${s.id}" ${F.s==s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+    <span class="sp"></span><button class="pri" data-act="newItem">Add item</button></div>
+  <div class="wrap"><table><thead><tr><th>SKU</th><th>Item</th><th>Category</th><th class="n">Stock</th><th class="n">Reorder at</th><th>Status</th><th>Suppliers</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>`;
+  const fill=()=>{
+    const q=F.q.toLowerCase();
+    const rows=active().filter(i=>(!q||(i.name+' '+i.sku).toLowerCase().includes(q))&&(!F.c||i.cat===F.c)&&(!F.s||i.sup.includes(+F.s)));
+    $('#tb').innerHTML=rows.length?rows.map(i=>`<tr><td>${esc(i.sku)}</td><td><strong>${esc(i.name)}</strong><br><span class="hint">${esc(i.description)}</span></td><td>${esc(i.cat)}</td><td class="n">${cur(i.id)} ${esc(i.unit)}</td><td class="n">${i.reorder}</td><td>${badge(i)}</td><td>${esc(supOf(i))}</td><td><button class="sm" data-act="editItem" data-id="${i.id}">Edit</button> <button class="sm dng" data-act="delItem" data-id="${i.id}">Delete</button></td></tr>`).join(''):`<tr><td colspan="8" class="empty">No items match. Clear the filters or add a new item.</td></tr>`;
+  };
+  fill();
+  $('#q').oninput=e=>{F.q=e.target.value;fill()};
+  $('#fc').onchange=e=>{F.c=e.target.value;fill()};
+  $('#fs').onchange=e=>{F.s=e.target.value;fill()};
+}
+function itemForm(it){
+  const v=it||{sku:'',name:'',description:'',cat:'',unit:'pcs',reorder:0,sup:[]};
+  modal(it?'Edit item':'Add item',`
+   <div class="grid"><label>SKU<input name="sku" required value="${esc(v.sku)}"></label><label>Name<input name="name" required value="${esc(v.name)}"></label></div>
+   <label>Description<textarea name="description" rows="2">${esc(v.description)}</textarea></label>
+   <div class="grid"><label>Category<input name="cat" list="cl" value="${esc(v.cat)}"><datalist id="cl">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+   <label>Unit<input name="unit" required value="${esc(v.unit)}"></label>
+   <label>Reorder level<input name="reorder" type="number" min="0" step="any" required value="${v.reorder}"></label></div>
+   <fieldset class="sups" style="margin:0"><legend class="hint">Suppliers</legend>${S.suppliers.length?S.suppliers.map(s=>`<label class="chk"><input type="checkbox" name="sup" value="${s.id}" ${v.sup.includes(s.id)?'checked':''}>${esc(s.name)}</label>`).join(''):'<span class="hint">Add a supplier first to link it here.</span>'}</fieldset>`,
+  fd=>{
+    const sku=fd.get('sku').trim();
+    if(S.items.some(i=>i.active&&i.sku.toLowerCase()===sku.toLowerCase()&&(!it||i.id!==it.id)))return 'That SKU is already in use. Choose a different SKU.';
+    const o={sku,name:fd.get('name').trim(),description:fd.get('description').trim(),cat:fd.get('cat').trim(),unit:fd.get('unit').trim(),reorder:Math.max(0,+fd.get('reorder')||0),sup:fd.getAll('sup').map(Number)};
+    if(it)Object.assign(it,o);else S.items.push({id:S.n++,active:true,...o});
+    save();toast(it?'Item updated':'Item added');route();
+  });
+}
+
+/* ---------- Stock ---------- */
+function viewStock(){
+  const its=active();
+  $('#app').innerHTML=`<div class="card"><h2>Record stock movement</h2>
+  <form id="sf" class="grid">
+   <label>Item<select name="item" required><option value="">Select an item</option>${its.map(i=>`<option value="${i.id}">${esc(i.sku)} – ${esc(i.name)} (${cur(i.id)} ${esc(i.unit)})</option>`).join('')}</select></label>
+   <label>Type<select name="type" id="ty"><option value="IN">Receipt (in)</option><option value="OUT">Issue (out)</option></select></label>
+   <label>Quantity<input name="qty" type="number" min="0.01" step="any" required></label>
+   <label>Date<input name="date" type="date" required value="${today()}"></label>
+   <label id="lsup">Supplier<select name="sup"><option value="">None</option>${S.suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+   <label id="ldest" hidden>Destination<input name="dest" placeholder="Customer, store, department"></label>
+   <label>Reference<input name="ref" placeholder="PO or invoice number"></label>
+   <div style="align-self:end"><button class="pri">Record movement</button></div>
+  </form><p class="err" id="serr" role="alert"></p></div>
+  <h2>Movement log</h2>
+  <div class="bar">
+   <select id="mi" aria-label="Filter by item"><option value="">All items</option>${S.items.map(i=>`<option value="${i.id}" ${M.i==i.id?'selected':''}>${esc(i.sku)} – ${esc(i.name)}</option>`).join('')}</select>
+   <select id="mt" aria-label="Filter by type"><option value="">In and out</option><option value="IN" ${M.t==='IN'?'selected':''}>In only</option><option value="OUT" ${M.t==='OUT'?'selected':''}>Out only</option></select>
+   <label class="chk">From <input type="date" id="mf" value="${M.from}"></label><label class="chk">To <input type="date" id="mto" value="${M.to}"></label></div>
+  <div class="wrap"><table><thead><tr><th>Date</th><th>Item</th><th>Type</th><th class="n">Quantity</th><th>Source / destination</th><th>Reference</th></tr></thead><tbody id="mb"></tbody></table></div>`;
+  const sync=()=>{const o=$('#ty').value==='OUT';$('#lsup').hidden=o;$('#ldest').hidden=!o};
+  $('#ty').onchange=sync;
+  $('#sf').onsubmit=e=>{
+    e.preventDefault();const fd=new FormData(e.target),id=+fd.get('item'),qty=+fd.get('qty'),type=fd.get('type'),it=S.items.find(i=>i.id===id);
+    if(!it||!(qty>0))return $('#serr').textContent='Choose an item and enter a quantity above zero.';
+    if(type==='OUT'&&qty>cur(id))return $('#serr').textContent=`Not enough stock. Only ${cur(id)} ${it.unit} available for ${it.name}.`;
+    const m={id:S.n++,item:id,type,qty,date:fd.get('date'),ref:fd.get('ref').trim()};
+    if(type==='IN'&&fd.get('sup'))m.sup=+fd.get('sup');
+    if(type==='OUT')m.dest=fd.get('dest').trim();
+    S.movements.push(m);save();
+    toast(`${type==='IN'?'Received':'Issued'} ${qty} ${it.unit}${isLow(it)?' – now at or below reorder level':''}`);viewStock();
+  };
+  const fill=()=>{
+    const rows=S.movements.filter(m=>(!M.i||m.item==M.i)&&(!M.t||m.type===M.t)&&(!M.from||m.date>=M.from)&&(!M.to||m.date<=M.to)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+    $('#mb').innerHTML=rows.length?rows.map(m=>{const it=S.items.find(i=>i.id===m.item)||{};return `<tr><td>${m.date}</td><td>${esc(it.name)}<br><span class="hint">${esc(it.sku)}</span></td><td>${m.type==='IN'?'<span class="badge okb">▼ In</span>':'<span class="badge low">▲ Out</span>'}</td><td class="n">${m.qty} ${esc(it.unit)}</td><td>${esc(m.type==='IN'?(m.sup?supName(m.sup):'—'):(m.dest||'—'))}</td><td>${esc(m.ref||'—')}</td></tr>`}).join(''):`<tr><td colspan="6" class="empty">No movements in this range.</td></tr>`;
+  };
+  fill();
+  [['mi','i'],['mt','t'],['mf','from'],['mto','to']].forEach(([id,k])=>$('#'+id).onchange=e=>{M[k]=e.target.value;fill()});
+}
+
+/* ---------- Suppliers ---------- */
+function viewSuppliers(){
+  $('#app').innerHTML=`<div class="bar"><h2 style="margin:0">Suppliers</h2><span class="sp"></span><button class="pri" data-act="newSup">Add supplier</button></div>
+  <div class="wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Address</th><th class="n">Linked items</th><th></th></tr></thead><tbody>${S.suppliers.length?S.suppliers.map(s=>`<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.contact)}</td><td>${esc(s.address)}</td><td class="n">${active().filter(i=>i.sup.includes(s.id)).length}</td><td><button class="sm" data-act="editSup" data-id="${s.id}">Edit</button> <button class="sm dng" data-act="delSup" data-id="${s.id}">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No suppliers yet. Add one to link it to items.</td></tr>'}</tbody></table></div>`;
+}
+function supForm(s){
+  const v=s||{name:'',contact:'',address:''};
+  modal(s?'Edit supplier':'Add supplier',`<label>Name<input name="name" required value="${esc(v.name)}"></label><label>Contact<input name="contact" value="${esc(v.contact)}"></label><label>Address<textarea name="address" rows="2">${esc(v.address)}</textarea></label>`,fd=>{
+    const o={name:fd.get('name').trim(),contact:fd.get('contact').trim(),address:fd.get('address').trim()};
+    if(s)Object.assign(s,o);else S.suppliers.push({id:S.n++,...o});
+    save();toast(s?'Supplier updated':'Supplier added');route();
+  });
+}
+
+/* ---------- Reports ---------- */
+function report(){
+  const its=active();
+  if(R==='current')return {h:['SKU','Item','Category','Unit','Stock','Reorder at','Status'],n:[4,5],r:its.map(i=>[i.sku,i.name,i.cat,i.unit,cur(i.id),i.reorder,isLow(i)?'Low':'OK'])};
+  if(R==='low')return {h:['SKU','Item','Stock','Reorder at','Shortfall','Suppliers'],n:[2,3,4],r:its.filter(isLow).map(i=>[i.sku,i.name,cur(i.id),i.reorder,i.reorder-cur(i.id),supOf(i)]).sort((a,b)=>b[4]-a[4])};
+  return {h:['Supplier','Linked items','Receipts','Units received','Last receipt'],n:[1,2,3],r:S.suppliers.map(s=>{const ins=S.movements.filter(m=>m.type==='IN'&&m.sup===s.id);return [s.name,its.filter(i=>i.sup.includes(s.id)).length,ins.length,ins.reduce((a,m)=>a+m.qty,0),ins.map(m=>m.date).sort().pop()||'—']})};
+}
+function viewReports(){
+  const tabs=[['current','Current stock'],['low','Low stock'],['supplier','By supplier']],rp=report();
+  $('#app').innerHTML=`<div class="bar"><div class="tabs" style="margin:0" role="group" aria-label="Report type">${tabs.map(([k,l])=>`<button data-act="rtab" data-id="${k}" aria-pressed="${R===k}">${l}</button>`).join('')}</div><span class="sp"></span><button data-act="csv">Export CSV</button></div>
+  <div class="wrap"><table><thead><tr>${rp.h.map((h,i)=>`<th class="${rp.n.includes(i)?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${rp.r.length?rp.r.map(r=>`<tr>${r.map((c,i)=>`<td class="${rp.n.includes(i)?'n':''}">${esc(c)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${rp.h.length}" class="empty">Nothing to report. Every item is above its reorder level.</td></tr>`}</tbody></table></div>`;
+}
+function csvDialog(){
+  const rp=report(),q=c=>`"${String(c).replace(/"/g,'""')}"`,txt=[rp.h,...rp.r].map(r=>r.map(q).join(',')).join('\n');
+  modal('Export CSV',`<p class="hint">Copy this text and paste it into a .csv file or a spreadsheet.</p><textarea id="csvt" rows="10" readonly>${esc(txt)}</textarea>`,()=>{
+    const t=$('#csvt');t.select();
+    try{navigator.clipboard.writeText(txt).then(()=>toast('CSV copied'),()=>{})}catch(e){}
+    return false;
+  },'Copy CSV');
+}
+
+/* ---------- Router & events ---------- */
+const views={items:viewItems,stock:viewStock,suppliers:viewSuppliers,reports:viewReports};
+function route(){
+  const h=(location.hash||'#items').slice(1),k=views[h]?h:'items';
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  views[k]();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=+b.dataset.id,it=S.items.find(i=>i.id===id),sp=S.suppliers.find(s=>s.id===id);
+  if(a==='close')$('#dlg').close();
+  else if(a==='newItem')itemForm();
+  else if(a==='editItem')itemForm(it);
+  else if(a==='delItem'){const used=S.movements.some(m=>m.item===id);
+    confirmBox(used?`“${esc(it.name)}” has movement history, so it will be deactivated and hidden instead of deleted.`:`Delete “${esc(it.name)}”? This can’t be undone.`,()=>{if(used)it.active=false;else S.items=S.items.filter(i=>i.id!==id);save();toast(used?'Item deactivated':'Item deleted');route()},used?'Deactivate':'Delete')}
+  else if(a==='newSup')supForm();
+  else if(a==='editSup')supForm(sp);
+  else if(a==='delSup')confirmBox(`Delete “${esc(sp.name)}”? Linked items will lose this supplier.`,()=>{S.suppliers=S.suppliers.filter(s=>s.id!==id);S.items.forEach(i=>i.sup=i.sup.filter(x=>x!==id));save();toast('Supplier deleted');route()});
+  else if(a==='rtab'){R=b.dataset.id;viewReports()}
+  else if(a==='csv')csvDialog();
+});
+addEventListener('hashchange',route);
+load();route();
+</script>
+</body>
+</html>
